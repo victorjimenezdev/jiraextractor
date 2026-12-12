@@ -2367,7 +2367,7 @@
     return lines.join('\n');
   }
 
-  // Extract ticket key (e.g., CUHC001-614)
+  // Extract ticket key (e.g., DEMO-123)
   function extractTicketKey() {
     // First, try to find ticket key in URL - check /browse/ path
     const url = window.location.href;

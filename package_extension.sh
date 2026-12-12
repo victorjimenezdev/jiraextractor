@@ -29,6 +29,9 @@ zip -r "$OUTPUT_FILE" . \
     -x "CHECKLIST_EXTRACTION_ISSUE.md" \
     -x "debug_*.py" \
     -x "*.txt" \
+    -x "*.har" \
+    -x "*.log" \
+    -x ".local-debug/*" \
     -x "node_modules/*"
 
 echo "Done! $OUTPUT_FILE created."

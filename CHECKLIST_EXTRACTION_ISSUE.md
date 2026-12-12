@@ -3,88 +3,28 @@
 ## Problem
 The Jira ticket extractor Chrome extension is not successfully extracting checklist/todo list items from Jira tickets. The `checklists` array in the extracted JSON is always empty (`[]`), even when checklists are visible on the page.
 
-## Context
-- **Extension**: Chrome extension for extracting Jira tickets to JSON format
-- **Technology**: Manifest V3, Content Scripts, JavaScript
-- **Current Status**: All other features work (title, description, comments, attachments), but checklists are not being extracted
+## Reproducing with synthetic data
 
-## Expected Output
-The JSON should include a `checklists` array like this:
+Use a disposable Jira test project and create a fake ticket with two checklist items: one complete and one incomplete. For local fixture names, use the ignored `.local-debug/` directory. Do not commit HTML captures or ticket exports from a real tenant.
+
+## Expected output
+
 ```json
 {
   "checklists": [
     {
-      "id": 1,
-      "title": "Checklist",
-      "progress": {
-        "completed": 0,
-        "total": 8,
-        "percentage": 0
-      },
+      "id": "demo-list-1",
+      "title": "Example checklist",
       "items": [
-        {
-          "id": "69271e495b243b361879d69a",
-          "text": "Review the conflict with Bolivar's work",
-          "checked": false,
-          "checkedBy": "Staci Jansma",
-          "checkedAt": "26 Nov 2025 10:35"
-        },
-        ...
+        {"id": "demo-item-1", "text": "Example done", "completed": true},
+        {"id": "demo-item-2", "text": "Example pending", "completed": false}
       ]
     }
   ]
 }
 ```
 
-## HTML Structure (from user's example)
-Based on the HTML snippet provided, the checklist structure appears to be:
-
-```html
-<div class="issue-panel panel-position-left desktop">
-  <div>
-    <header id="header">
-      <div class="bar">
-        <div class="bar-progress">
-          <div class="bar-progress-badge">
-            <span data-testid="completion-badge" aria-label="0%">
-              <span class="css-c29v3k">
-                <span class="css-gjbov2">0 / 8</span>
-              </span>
-            </span>
-          </div>
-        </div>
-      </div>
-    </header>
-    <section id="main" class="aui-page-panel-inner">
-      <div class="aui-group">
-        <div class="aui-item">
-          <ul class="item-details todo-list todo-list-sortable-group ui-sortable">
-            <li class="statuses-disabled todo-item" 
-                data-id="69271e495b243b361879d69a" 
-                data-checklist-id="default-checklist">
-              <div class="todo-item-inner draggable ui-sortable-handle">
-                <div class="view" title="Unchecked by Staci Jansma on 26 Nov 2025 10:35">
-                  <div class="todo-item-checkbox" data-testid="item-checkbox-69271e495b243b361879d69a">
-                    <label>
-                      <input type="checkbox" aria-checked="false">
-                    </label>
-                  </div>
-                  <div class="todo-item-text-container">
-                    <span class="item-content">
-                      <span class="todo-item-token-text">Review the conflict with Bolivar's work</span>
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </li>
-            <!-- More items... -->
-          </ul>
-        </div>
-      </div>
-    </section>
-  </div>
-</div>
-```
+Use the synthetic ticket to identify the checklist wrapper, item element and completion indicator. Save only minimal, fabricated markup for a public example.
 
 ## Current Implementation
 The current `extractChecklists()` function:
@@ -106,10 +46,10 @@ The current `extractChecklists()` function:
 5. **Direct item search**: Added fallback to find `li[class*="todo-item"]` anywhere on page
 
 ## Test Case
-- **Ticket**: CUHC001QA-77
-- **URL**: https://eastern-standard.atlassian.net/browse/CUHC001QA-77
-- **Result**: `"checklists": []` (empty array)
-- **Expected**: Should contain 8 checklist items with progress "0 / 8"
+
+- **Ticket**: DEMO-123 on a disposable test tenant.
+- **Current failure**: the extractor can return an empty checklist array.
+- **Expected**: the export includes both synthetic items and their completion states.
 
 ## Possible Issues
 
@@ -129,13 +69,11 @@ The current `extractChecklists()` function:
 
 ## Files Involved
 
-- **Main extraction logic**: `/Users/vj/Documents/work/personal/jiraextractor/extractor.js`
+- **Main extraction logic**: `extractor.js`
   - Function: `extractChecklists()` (lines ~146-242)
   - Called from: `extractTicket()` (line ~1025)
   - Included in: `ticketData` object (line ~1135)
 
-- **Saved HTML page**: `/Users/vj/Documents/work/personal/jirapage/[CUHC001QA-77] .org _ NEW REQUEST_ Office List Component - Jira.html`
-  - Note: The saved HTML might not contain the checklist if it was loaded dynamically
 
 ## Next Steps
 
@@ -147,6 +85,6 @@ The current `extractChecklists()` function:
 
 ## Code Location
 The checklist extraction function is in:
-`/Users/vj/Documents/work/personal/jiraextractor/extractor.js`
+`extractor.js`
 Starting at line 146: `function extractChecklists()`
 

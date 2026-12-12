@@ -41,7 +41,7 @@ if (typeof JiraAPI === 'undefined') {
       }
     }
 
-    // Get ticket by key (e.g., "PROJ-123")
+    // Get ticket by key (e.g., "DEMO-123")
     async getIssue(issueKey, fields = null) {
       // Default fields to fetch - usage of *all ensures we get custom fields
       // We also need "names" expansion to map customfield_XXXX to readable names

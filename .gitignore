@@ -4,3 +4,10 @@ __pycache__/
 .DS_Store
 node_modules/
 *.zip
+
+# Local captures can contain Jira data or session metadata.
+/debug_*.txt
+/s3_preflight*.txt
+/.local-debug/
+*.har
+*.log

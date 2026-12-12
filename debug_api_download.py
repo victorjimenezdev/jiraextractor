@@ -23,7 +23,11 @@ headers = {
 }
 
 # Fetch specific issue
-issue_key = "ACCWM-62"
+issue_key = os.environ.get("JIRA_ISSUE_KEY")
+field_id = os.environ.get("JIRA_FIELD_ID")
+if not all([issue_key, field_id]):
+    print("Set JIRA_ISSUE_KEY and JIRA_FIELD_ID for a test issue")
+    sys.exit(1)
 issue_url = f"{BASE_URL}/rest/api/3/issue/{issue_key}"
 
 print(f"Fetching issue: {issue_url}")
@@ -34,16 +38,13 @@ try:
         data = json.load(response)
         fields = data.get('fields', {})
         
-        # TARGET FIELD: QA Bugs
-        field_id = 'customfield_10207'
         qa_bugs = fields.get(field_id)
         
-        print(f"\n--- VALUE FOR [{field_id}] (QA Bugs) ---")
+        print(f"\n--- VALUE FOR [{field_id}] ---")
         print(json.dumps(qa_bugs, indent=2))
         print("------------------------------------------\n")
 
 except urllib.error.HTTPError as e:
     print(f"API Error: {e.code} {e.reason}")
-    print(e.read().decode())
 except Exception as e:
     print(f"Error: {e}")
